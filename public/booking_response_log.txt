@@ -1,0 +1,1 @@
+<BookingConfirmationRS version="2.0"><ReservationStatus>0</ReservationStatus><PaymentStatus>0</PaymentStatus><ConfirmationStatus>0</ConfirmationStatus><BookingID></BookingID><SecurityCode></SecurityCode><ERROR>1</ERROR><Errors><Error type="ERROR_GENERAL"><![CDATA[(VET005) ]]></Error></Errors></BookingConfirmationRS>
