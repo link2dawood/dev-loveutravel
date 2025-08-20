@@ -8,11 +8,14 @@ use Illuminate\Support\Facades\Log;
 use Mtownsend\XmlToArray\XmlToArray;
 use App\Models\VatriousHotel;
 use Illuminate\Support\Facades\Http;
+
 use DB;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\Booking;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Session;
+use App\Models\Coupon;
 use GuzzleHttp\Exception\RequestException;
 class AmenitieController extends Controller
 {
@@ -336,6 +339,17 @@ class AmenitieController extends Controller
 }
 public function booking(Request $request){
     $req = $request->all();
+    // dd($req);
+    $currency = $request->currency;
+    $room_price = $request->new_price;
+    $room_price = $request->new_price;
+    $room_price = round((float)$room_price, 2); 
+    Session::forget(['currency_name', 'room_price']);
+    Session::put('currency_name', $currency);
+    Session::put('room_price', $room_price);
+
+
+
     if (!empty($req['date'])) {
         $dates = explode(' - ', $req['date']);
 
@@ -354,7 +368,9 @@ public function booking(Request $request){
     return view('booking-vetrious', $req);
 }
 public function bookingconfirmation(Request $request){
+   
     $req = $request->all();
+    Log::info('Request data:', $req);
     $obj = $request->input('obj');
     $DATOS = $request->input('DATOS');
     $adults = $request->input('adults');
@@ -366,6 +382,7 @@ public function bookingconfirmation(Request $request){
     $email = $request->input('email');
     $postcode = $request->input('postcode');
     $phone = $request->input('phone');
+    $currency = $request->input('currency');
     $room_price = $request->input('room_price');
     $xmlRQ = '
     <?xml version="1.0" encoding="UTF-8"?>
@@ -420,6 +437,7 @@ public function bookingconfirmation(Request $request){
     curl_close($ch);
 }
 public function intent(Request $request){
+   
     $apiKey = env('AIRWALLEX_API_KEY');
     $clientId = env('AIRWALLEX_CLIENT_ID');
         // Step 1: Get the Bearer token
@@ -437,13 +455,16 @@ public function intent(Request $request){
     $merchantOrderId = Str::uuid();
     $requestId = Str::uuid();
         // Step 2: Create Payment Intent
+
+        $amount = session('room_price', 0); // Default to 0 if not set
+        $currency = session('currency_name', 'EUR'); // Default to EUR if not set
     $paymentIntentResponse = Http::withHeaders([
         'Authorization' => 'Bearer ' . $bearerToken,
         'Content-Type' => 'application/json',
         // 'x-on-behalf-of' => 'acct_aky1pO7SN2ij2yeMhg_tMQ',
     ])->post('https://pci-api-demo.airwallex.com/api/v1/pa/payment_intents/create', [
-        "amount" => 100.01,
-        "currency" => "USD",
+        "amount" => $amount,
+        "currency" => $currency,
         "merchant_order_id" => $merchantOrderId->toString(),
         "request_id" => $requestId->toString(),
     ]);
@@ -456,6 +477,7 @@ public function intent(Request $request){
     $paymentIntentData = $paymentIntentResponse->json();
     return response()->json(['paymentIntent' => $paymentIntentData]);
 }
+
 public function bookingdata(Request $request){
     $data['req'] = $request->all();
     $intent_id = $request->input('intent_id');
@@ -610,6 +632,16 @@ public function bookingdata(Request $request){
                 'roomtype' => $roomtype,
                 'ArrivalDate' => $startDate,
             ]);
+                                            $couponcode = session('applied_coupon');
+                                if($couponcode){
+                                    $coupon = Coupon::where('code',$couponcode['code'])->get()->first();
+                                     if($coupon){
+                                        $coupon->quantity =  $coupon->quantity - 1;
+                                        $coupon->save();
+                                        Session::forget('applied_coupon');
+                                     } 
+
+                                }
         } catch (\Exception $e) {
             file_put_contents('db_error_log.txt', $e->getMessage()); // Log DB error
             return response()->json(['error' => 'Database insertion failed: ' . $e->getMessage()], 500);

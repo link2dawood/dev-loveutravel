@@ -1,31 +1,34 @@
-*   Trying 52.209.220.27:443...
-* Connected to testxmlservices.veturis.com (52.209.220.27) port 443 (#0)
+*   Trying 37.46.95.81:443...
+* Connected to testxmlservices.veturis.com (37.46.95.81) port 443 (#0)
 * ALPN, offering h2
 * ALPN, offering http/1.1
-* SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256
-* ALPN, server accepted to use h2
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384
+* ALPN, server accepted to use http/1.1
 * Server certificate:
 *  subject: CN=*.veturis.com
-*  start date: Jun 28 00:00:00 2024 GMT
-*  expire date: Jul 26 23:59:59 2025 GMT
+*  start date: Jul 18 17:13:50 2025 GMT
+*  expire date: Oct 16 17:13:49 2025 GMT
 *  subjectAltName: host "testxmlservices.veturis.com" matched cert's "*.veturis.com"
-*  issuer: C=US; O=Amazon; CN=Amazon RSA 2048 M03
+*  issuer: C=US; O=Let's Encrypt; CN=R10
 *  SSL certificate verify result: unable to get local issuer certificate (20), continuing anyway.
-* Using HTTP2, server supports multiplexing
-* Connection state changed (HTTP/2 confirmed)
-* Copying HTTP/2 data in stream buffer to connection buffer after upgrade: len=0
-* Using Stream ID: 1 (easy handle 0x560b2efac170)
-> POST /xmlWebServices.php HTTP/2
+> POST /xmlWebServices.php HTTP/1.1
 Host: testxmlservices.veturis.com
-accept: */*
-content-length: 2177
-content-type: multipart/form-data; boundary=------------------------cabbc7db37452cd2
+Accept: */*
+Content-Length: 2123
+Content-Type: multipart/form-data; boundary=------------------------2bfbe5d07cf02405
 
 * We are completely uploaded and fine
-* Connection state changed (MAX_CONCURRENT_STREAMS == 128)!
-< HTTP/2 200 
-< date: Wed, 04 Dec 2024 14:34:21 GMT
-< content-type: text/xml;charset=utf-8
-< vary: Accept-Encoding
+* old SSL session ID is stale, removing
+* Mark bundle as not supporting multiuse
+< HTTP/1.1 200 OK
+< Server: nginx
+< Date: Wed, 20 Aug 2025 14:50:15 GMT
+< Content-Type: text/xml;charset=utf-8
+< Transfer-Encoding: chunked
+< Connection: keep-alive
+< Vary: Accept-Encoding
+< X-Frame-Options: SAMEORIGIN
+< X-XSS-Protection: 1; mode=block
+< X-Content-Type-Options: nosniff
 < 
 * Connection #0 to host testxmlservices.veturis.com left intact

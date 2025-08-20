@@ -16,6 +16,7 @@ use Illuminate\Support\Collection;
 use App\Models\AllApiCityMaster;
 use App\Models\Destination;
 use DB;
+use App\Models\Coupon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\Booking;
 use Carbon\Carbon;

@@ -24,7 +24,7 @@ class HotelController extends Controller
     {
         $this->airwallexService = $airwallexService;
     }
-    private $stripeSecretKey = 'sk_test_51OISrCDixQVrLQrU53DjkUJ3f1uNzxKhjHCjtZQgSyeG5WJFSRErJy9mNaohhePU2NyVykDn31NLZw4jAZdGtGPx00Vp8Zcd1k';
+    // private $stripeSecretKey = 'sk_test_51OISrCDixQVrLQrU53DjkUJ3f1uNzxKhjHCjtZQgSyeG5WJFSRErJy9mNaohhePU2NyVykDn31NLZw4jAZdGtGPx00Vp8Zcd1k';
     function hotel(Request $request) {
 
         try {

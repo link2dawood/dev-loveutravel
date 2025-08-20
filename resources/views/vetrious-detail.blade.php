@@ -186,7 +186,10 @@
 					@endforeach --}}
 
 					@foreach ($all_images as $index => $picture)
-					<img style="height: 150px" src="{{ $picture->URLPhoto }}" alt="" onclick="showImage('{{ $picture->URLPhoto }}', '', {{ $index }})">
+					@php
+					
+					@endphp
+					<img style="height: 150px" src="{{ $picture->URLPhoto }}" alt="" onclick="showImage('{{ $picture->URLPhoto }}', '', {{ $index + 1 }})">
 					@endforeach 
 
 
@@ -333,6 +336,7 @@
 											    $currency = session('currency', @$room['currency']);
 											    $exchangeRate = session('exchange_rate', 1);
 											    $convertedPrice = @$room['price'] * $exchangeRate;
+												
 												$totalpricenew = $convertedPrice;
 												$commission = App\Models\Commission::get()->first();
 				if($commission == null){
@@ -351,13 +355,13 @@
 
 
 											@endphp
-											<h5><del>{{ $currency }} {{ number_format($convertedPrice * 2, 2) }}</del></h5>
+											<!-- <h5><del>{{ $currency }} {{ number_format($convertedPrice * 2, 2) }}</del></h5> -->
 											{{-- <h1 class="ml-3" style="font-size: 25px;color: #7469B6;">{{$room['currency']}} {{$room['price']}}</h1> --}}
 											<h1 class="ml-3" style="font-size: 25px;color: #7469B6;">{{ $currency }} {{ number_format($newGrandamount, 2) }}</h1>
 										</div>
 										<div>
-											<span class="badge badge-warning">Saving 50%</span>
-											<span>(/per night)</span>
+											<!-- <span class="badge badge-warning">Saving 50%</span> -->
+											
 										</div>
 									</div>
 								</div>
@@ -370,7 +374,8 @@
 										<input type="hidden" name="date" value="{{@$req['date']}}">
 										<input type="hidden" name="rooms" value="{{@$req['rooms']}}">
 										<input type="hidden" name="roomtype" value="">
-										<input type="hidden" name="room_price" value="{{@$room['price']}}">
+										<input type="hidden" name="new_price" value="{{ $newGrandamount }}">
+										<input type="hidden" name="room_price" value="{{@$totalpricenew}}">
 										<input type="hidden" name="adults" value="{{@$req['adults']}}">
 										<input type="hidden" name="DATOS" value="{{@$room['DATOS']}}">
 										<input type="hidden" name="obj" value="{{@$req['obj']}}">

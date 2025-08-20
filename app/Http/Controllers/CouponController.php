@@ -94,7 +94,7 @@ class CouponController extends Controller
             ->where('quantity','>', 0)
             ->whereDate('expire_date', '>=', Carbon::now())
             ->first();
-    
+   
         if (!$coupon) {
             return response()->json([
                 'success' => false,

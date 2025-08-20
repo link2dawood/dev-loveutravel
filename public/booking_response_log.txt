@@ -1,1 +1,19 @@
-<BookingConfirmationRS version="2.0"><ReservationStatus>0</ReservationStatus><PaymentStatus>0</PaymentStatus><ConfirmationStatus>0</ConfirmationStatus><BookingID></BookingID><SecurityCode></SecurityCode><ERROR>1</ERROR><Errors><Error type="ERROR_GENERAL"><![CDATA[(VET005) ]]></Error></Errors></BookingConfirmationRS>
+<?xml version="1.0" encoding="UTF-8"?>
+<ResponseDetails version="2.0" language="SPA" currency="EUR">
+<Status>KO</Status>
+<Error><![CDATA[Error 1831: Element 'name': [facet 'minLength'] The value has a length of '0'; this underruns the allowed minimum length of '1'. in / on line 7
+
+Error 1824: Element 'name': '' is not a valid value of the local atomic type. in / on line 7
+
+Error 1831: Element 'surnames': [facet 'minLength'] The value has a length of '0'; this underruns the allowed minimum length of '1'. in / on line 8
+
+Error 1824: Element 'surnames': '' is not a valid value of the local atomic type. in / on line 8
+
+Error 1831: Element 'name': [facet 'minLength'] The value has a length of '0'; this underruns the allowed minimum length of '1'. in / on line 18
+
+Error 1824: Element 'name': '' is not a valid value of the local atomic type. in / on line 18
+
+Error 1831: Element 'surname': [facet 'minLength'] The value has a length of '0'; this underruns the allowed minimum length of '1'. in / on line 19
+
+Error 1824: Element 'surname': '' is not a valid value of the local atomic type. in / on line 19]]></Error>
+</ResponseDetails>

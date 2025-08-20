@@ -814,8 +814,27 @@ form {
 				@php
 				$currency = session('currency', @$currency);
 				$exchangeRate = session('exchange_rate', 1);
+				
+				if($currency == request()->currency){
+					$exchangeRate =  1;
+				}else{
+					$exchangeRate = $exchangeRate;
+				}
 				$convertedPrice = @$room_price * $exchangeRate;
+				
 				$totalpricenew = $convertedPrice;
+
+								$coupon = session('applied_coupon');
+if($coupon){
+	$coupondiscount = $coupon['discount'];
+	$code = $coupon['code'];
+}else{
+	$coupondiscount = 0;
+	$code = '';
+}
+
+
+
 				$commission = App\Models\Commission::get()->first();
 				if($commission == null){
                    $TotalCommissionAmount = 0 ;
@@ -830,8 +849,9 @@ form {
 					$newGrandamount = $convertedPrice + $TotalCommissionAmount;
 
 				}
-			    
+			  
             $price_nights = $newGrandamount; 
+			$TotalAmount = $price_nights - $coupondiscount;
 				
 				@endphp
 				{{-- {{ $currency }} {{ number_format($convertedPrice, 2) }} --}}
@@ -842,7 +862,7 @@ form {
 								<input type="hidden" name="obj" value="{{@$obj}}">
 								<input type="hidden" name="DATOS" value="{{@$DATOS}}">
 								<input type="hidden" name="rooms" value="{{@$rooms}}">
-								<input type="hidden" name="price" value="{{@number_format($price_nights, 2)}}">
+								<input type="hidden" name="price" value="{{@number_format($TotalAmount, 2)}}">
 								<input type="hidden" name="currency" value="{{@$currency}}">
 								<input type="hidden" name="address" value="{{@$address}}">
 								<input type="hidden" name="date" value="{{@$date}}">
@@ -858,7 +878,7 @@ form {
 								<span id="loading"></span>
 								<div id="dropIn"></div>
 								<p id="input-error" style="color: red"></p>
-								<button id="submit" disabled="true">Submit</button>
+								<!-- <button id="submit" disabled="true">Submit</button> -->
 							</div>
 							<p id="error"></p>
 							<p id="success" style="display: none">Payment Successful!</p>
@@ -930,6 +950,32 @@ form {
 						<p style="font-size: 13px;">Room price ({{@$rooms}} rooms x {{@$nights}} nights)</p>
 						<p style="font-size: 13px;">{{@$currency}} {{number_format($price_nights, 2)}}</p>
 					</div>
+					<div class="d-flex justify-content-between">
+						<p style="font-size: 13px;">Coupon Discount</p>
+						<p style="font-size: 13px;">{{ $currency }} {{ number_format($coupondiscount, 2) }}</p>
+					</div>
+				</div>
+			</div>
+						<div class="card mt-3">
+				 <div class="card-body">
+					  <div class="d-flex justify-content-between">
+					       <div>
+							<p style="font-size: 14px;"><b>Coupon</b></p>
+						   </div>
+					  </div>
+					  @if($coupon)
+					  <div>
+						  <button type="button" id="CouponRemoveBtn" class="mt-4 btns border-0 btn-lg btn-block" style="font-size:16px;">Remove Coupon</button>
+						</div>
+						@else
+						<div>
+							<input type="hidden" id="GrandTotalInput" class="form-control" value="{{@$price_nights}}" placeholder="Enter Coupon">
+							<input type="text" id="CouponInput" class="form-control" placeholder="Enter Coupon">
+						   <button type="button" id="CouponApplyBtn" class="mt-4 btns border-0 btn-lg btn-block" style="font-size:16px;">Apply Now</button>
+						  </div>
+					  @endif
+	
+			
 				</div>
 			</div>
 			<div class="card mt-3">
@@ -939,7 +985,7 @@ form {
 							<p style="font-size: 14px;"><b>Total Price</b></p>
 						</div>
 						<div>
-							<p style="font-size: 14px;"><b>{{@$currency}} {{number_format($price_nights, 2)}}</b></p>
+							<p style="font-size: 14px;"><b>{{@$currency}} {{number_format($TotalAmount, 2)}}</b></p>
 						</div>
 					</div>
 					{{-- <b>Included in price: Tax 16%</b>
@@ -951,6 +997,55 @@ form {
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+    $('#CouponApplyBtn').click(function () {
+        var code = $('#CouponInput').val().trim();
+        var total_amount = $('#GrandTotalInput').val().trim();
+
+
+        if (code !== '') {
+            $.ajax({
+                url: "{{ url('/admin/apply_coupon') }}", // Blade syntax to get URL
+                method: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}', // Required for Laravel POST
+                    code: code,
+					total_amount:total_amount
+                },
+                success: function (response) {
+					if (response.success) {
+        location.reload(); // Reload the page if success
+    } else {
+        alert('Error: ' + response.message); // Show alert if not successful
+    }
+                },
+                error: function (xhr) {
+                    // Handle error (optional)
+                    alert('Error applying coupon');
+                }
+            });
+        } else {
+            alert('Please enter a coupon code');
+        }
+    });
+	$('#CouponRemoveBtn').click(function () {
+        $.ajax({
+            url: "{{ url('/admin/remove_coupon') }}",
+            type: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}'
+            },
+            success: function (response) {
+                if (response.success) {
+                    location.reload(); // Reload the page
+                }
+            },
+            error: function () {
+                alert('Something went wrong');
+            }
+        });
+    });
+</script>
 <script>
   (async () => {
     try {
@@ -1002,7 +1097,7 @@ form {
 	            phone: document.querySelector('input[name="phone"]').value,
 	            country: document.querySelector('input[name="country"]').value
 		    };
-		    console.log(paymentData);
+		    console.log(paymentData,'Dataaa');
 		    // Send AJAX request to store payment data
 		    // Include CSRF token in the headers
 	          const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
